@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-A working, offline, real-time voice wake-word detection prototype with a live
+I built this working, offline, real-time voice wake-word detection prototype with a live
 dashboard, virtual LED, latency measurement, and a triggerable software action.
-Built as a laptop-based validation environment for a future ESP32-S3 deployment.
+It is my laptop-based validation environment for a future ESP32-S3 deployment.
 
 <p align="center">
   <picture>
@@ -80,8 +80,7 @@ values from Vosk's decoder** (`SetWords(True)`), not invented numbers.
 
 The latency figure shown is **recognition processing time** (time from
 final audio chunk to result parsed) - not full microphone-to-GPIO latency.
-This is stated honestly in the code and should be described the same way
-in a presentation.
+I say the same in the code.
 
 <a id="project-structure"></a>
 
@@ -248,7 +247,7 @@ swap the action.
   </picture>
 </p>
 
-This prototype validates the detection and response pipeline on a laptop.
+My prototype validates the detection and response pipeline on a laptop.
 For the ESP32-S3 target, the same "wake word detected" event would trigger
 a GPIO write (physical LED) instead of the virtual LED and desktop
 notification used here. The detection engine itself (Vosk) is not meant to
@@ -256,3 +255,10 @@ run on the ESP32-S3 - a lightweight on-device model (e.g. microWakeWord)
 would replace it for the embedded deployment; this repo's job is to prove
 out the surrounding pipeline logic (capture -> detect -> confidence ->
 latency -> action -> dashboard) before that hardware integration work.
+
+---
+
+<p align="center">
+  Built by me, <a href="https://github.com/Kavin-JS">Kavin J S</a> for team Signal Seekers, Smart India Hackathon 2026.<br>
+  <a href="https://kavinjs.me">Portfolio</a> · <a href="https://www.linkedin.com/in/kavinjs/">LinkedIn</a> · <a href="https://leetcode.com/u/kavinjs/">LeetCode</a> · <a href="mailto:kavinjs.dev@gmail.com">Email</a>
+</p>
