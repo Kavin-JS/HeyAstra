@@ -1,10 +1,55 @@
-# Voice Activation System (Wake-Word Detection Prototype)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/hero.svg">
+    <img src=".github/readme/light/hero.svg" alt="ASTRA: Say the name. The light comes on. No cloud involved." width="100%">
+  </picture>
+</p>
 
 A working, offline, real-time voice wake-word detection prototype with a live
 dashboard, virtual LED, latency measurement, and a triggerable software action.
 Built as a laptop-based validation environment for a future ESP32-S3 deployment.
 
-## How it works
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/stats.svg">
+    <img src=".github/readme/light/stats.svg" alt="100% offline recognition; ~40 MB speech model; 2 wake phrases; 0 API keys" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-1.svg">
+    <img src=".github/readme/light/card-1.svg" alt="Restricted grammar: Vosk listens only for &quot;astra&quot; and &quot;hey astra&quot;, which made the short name reliable in testing." width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-2.svg">
+    <img src=".github/readme/light/card-2.svg" alt="Real confidence: Scores come from the decoder, one per recognised word." width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-3.svg">
+    <img src=".github/readme/light/card-3.svg" alt="Visible response: A virtual LED, a desktop notification and a live dashboard." width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-4.svg">
+    <img src=".github/readme/light/card-4.svg" alt="Headed for ESP32-S3: The laptop proves the pipeline before it moves to hardware." width="49%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/flow.svg">
+    <img src=".github/readme/light/flow.svg" alt="From sound to response: Microphone, then Vosk, then Match, then LED + action, then Dashboard" width="100%">
+  </picture>
+</p>
+
+<a id="how-it-works"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-01.svg">
+    <img src=".github/readme/light/h-01.svg" alt="How it works" width="100%">
+  </picture>
+</p>
 
 ```
 Laptop Microphone
@@ -38,7 +83,14 @@ final audio chunk to result parsed) - not full microphone-to-GPIO latency.
 This is stated honestly in the code and should be described the same way
 in a presentation.
 
-## Project structure
+<a id="project-structure"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-02.svg">
+    <img src=".github/readme/light/h-02.svg" alt="Project structure" width="100%">
+  </picture>
+</p>
 
 ```
 voice_wake_system/
@@ -54,7 +106,14 @@ A flat structure was used deliberately instead of splitting into audio/
 detection/ui/utils packages, since a single-file core is more reliable to
 debug quickly before a live demo.
 
-## Setup
+<a id="setup"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-03.svg">
+    <img src=".github/readme/light/h-03.svg" alt="Setup" width="100%">
+  </picture>
+</p>
 
 ```bash
 cd voice_wake_system
@@ -71,7 +130,14 @@ pip install -r requirements.txt
 python download_model.py
 ```
 
-## Verifying each layer (recommended before the demo)
+<a id="verifying-each-layer-recommended-before-the-demo"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-04.svg">
+    <img src=".github/readme/light/h-04.svg" alt="Verifying each layer (recommended before the demo)" width="100%">
+  </picture>
+</p>
 
 ```bash
 # 1. Confirm the microphone captures audio at all
@@ -85,7 +151,14 @@ python wake_test.py
 python main.py
 ```
 
-## Using the dashboard
+<a id="using-the-dashboard"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-05.svg">
+    <img src=".github/readme/light/h-05.svg" alt="Using the dashboard" width="100%">
+  </picture>
+</p>
 
 1. Run `python main.py`
 2. Click **START LISTENING**
@@ -95,7 +168,14 @@ python main.py
 5. LED automatically reverts to OFF after ~2 seconds; the system keeps listening
 6. Click **STOP LISTENING** to end the session cleanly
 
-## Changing the wake word
+<a id="changing-the-wake-word"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-06.svg">
+    <img src=".github/readme/light/h-06.svg" alt="Changing the wake word" width="100%">
+  </picture>
+</p>
 
 Edit the two constants near the top of `main.py` (and `wake_test.py` if you
 want the terminal test to match):
@@ -114,7 +194,14 @@ grammar = '["astra", "hey astra", "[unk]"]'
 Short or unusual words may need testing - Vosk's small model can misrecognize
 uncommon short words even with a restricted grammar.
 
-## Changing the software action
+<a id="changing-the-software-action"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-07.svg">
+    <img src=".github/readme/light/h-07.svg" alt="Changing the software action" width="100%">
+  </picture>
+</p>
 
 The action triggered on detection lives in one function in `main.py`:
 
@@ -130,7 +217,14 @@ available on a machine, install `libnotify` (`sudo pacman -S libnotify` on
 Arch/CachyOS, `sudo apt install libnotify-bin` on Debian/Ubuntu), or just
 swap the action.
 
-## Troubleshooting
+<a id="troubleshooting"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-08.svg">
+    <img src=".github/readme/light/h-08.svg" alt="Troubleshooting" width="100%">
+  </picture>
+</p>
 
 - **`ModuleNotFoundError: No module named '_tkinter'`** - install the OS
   package: `sudo pacman -S tk` (Arch/CachyOS) or `sudo apt install python3-tk`
@@ -145,7 +239,14 @@ swap the action.
 - **Vosk model errors on load** - confirm `python download_model.py` was run
   and a `model/` folder exists in the project directory with files inside it.
 
-## Path to ESP32-S3
+<a id="path-to-esp32-s3"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-09.svg">
+    <img src=".github/readme/light/h-09.svg" alt="Path to ESP32-S3" width="100%">
+  </picture>
+</p>
 
 This prototype validates the detection and response pipeline on a laptop.
 For the ESP32-S3 target, the same "wake word detected" event would trigger
