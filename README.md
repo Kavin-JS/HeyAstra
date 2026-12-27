@@ -259,6 +259,6 @@ latency -> action -> dashboard) before that hardware integration work.
 ---
 
 <p align="center">
-  Built by me, <a href="https://github.com/Kavin-JS">Kavin J S</a> for team Signal Seekers, Smart India Hackathon 2026.<br>
+  The light answers to Astra. The bugs answer to <a href="https://github.com/Kavin-JS">Kavin J S</a>, for team Signal Seekers, Smart India Hackathon 2026.<br>
   <a href="https://kavinjs.me">Portfolio</a> · <a href="https://www.linkedin.com/in/kavinjs/">LinkedIn</a> · <a href="https://leetcode.com/u/kavinjs/">LeetCode</a> · <a href="mailto:kavinjs.dev@gmail.com">Email</a>
 </p>
