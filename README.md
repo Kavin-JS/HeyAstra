@@ -115,7 +115,7 @@ debug quickly before a live demo.
 </p>
 
 ```bash
-cd voice_wake_system
+cd HeyAstra
 
 # create and activate a virtual environment
 python3 -m venv venv
