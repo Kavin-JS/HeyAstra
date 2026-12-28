@@ -17,10 +17,17 @@ It is my laptop-based validation environment for a future ESP32-S3 deployment.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="ASTRA dashboard with live waveform, log-mel and MFCC views" width="100%">
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="The dashboard ignores other speech, then its lamp lights the room when it hears hey astra" width="100%"></a>
 </p>
 
-<p align="center"><sub>The dashboard, listening to a generated test signal.</sub></p>
+<p align="center"><sub><a href="docs/demo.mp4">Watch the full demo with sound</a> (36 seconds). The voice is synthesized; the detections are a real recorded run.</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Web dashboard: hanging lamp, voice history, log-mel spectrogram and MFCC" width="68%">
+  <img src="docs/screenshots/desktop.png" alt="Desktop window with the lamp lit" width="29%">
+</p>
+
+<p align="center"><sub>The web dashboard and the desktop window.</sub></p>
 
 <p align="center">
   <picture>
@@ -99,7 +106,10 @@ I say the same in the code.
 
 ```
 voice_wake_system/
-|-- main.py            <- Full dashboard application (run this for the demo)
+|-- main.py            <- Desktop window (run this for the demo)
+|-- server.py          <- Web dashboard server
+|-- index.html         <- Web dashboard page
+|-- astra_detector.py  <- Detector that feeds the web dashboard
 |-- wake_test.py        <- Terminal-only detection test (no GUI, for debugging)
 |-- mic_test.py          <- Raw microphone hardware test (no speech recognition)
 |-- download_model.py     <- One-time script to fetch the offline model
@@ -166,12 +176,21 @@ python main.py
 </p>
 
 1. Run `python main.py`
-2. Click **START LISTENING**
+2. Click **Start listening**
 3. Say **"Hey Astra"** (or just "Astra")
-4. Dashboard shows `DETECTED ✅`, the virtual LED turns green, latency and
-   confidence are displayed, and a desktop notification fires
-5. LED automatically reverts to OFF after ~2 seconds; the system keeps listening
-6. Click **STOP LISTENING** to end the session cleanly
+4. The lamp comes on, latency and confidence are displayed, and a desktop
+   notification fires
+5. The lamp goes off again after ~2 seconds; the system keeps listening
+6. Click **Stop listening** to end the session cleanly
+
+For the web dashboard, install three more packages and run the server and the
+detector in two terminals:
+
+```bash
+pip install flask requests scipy
+python server.py             # then open http://127.0.0.1:5000
+python astra_detector.py     # second terminal, uses the microphone
+```
 
 <a id="changing-the-wake-word"></a>
 

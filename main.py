@@ -130,79 +130,84 @@ def trigger_action(text):
 # DASHBOARD UI
 # ==============================
 
+# Same colours as index.html
+ROOM, FLOOR, SHADE, BULB_OFF = "#17233f", "#101a31", "#0c1428", "#2c3c64"
+LAMP, BULB_ON, INK = "#ffc04a", "#fffbe8", "#1a2140"
+TEXT, SOFT = "#eef3fb", "#a9badb"
+
 class Dashboard:
     def __init__(self, root):
         self.root = root
-        self.root.title("Voice Activation System")
-        self.root.geometry("520x640")
-        self.root.configure(bg="#1a1a2e")
+        self.root.title("Astra")
+        self.root.geometry("520x720")
+        self.root.configure(bg=ROOM)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
         self.thread = None
         self.led_reset_job = None
 
-        title_font = tkfont.Font(family="Helvetica", size=18, weight="bold")
-        label_font = tkfont.Font(family="Helvetica", size=13)
-        value_font = tkfont.Font(family="Helvetica", size=13, weight="bold")
-        led_font = tkfont.Font(family="Helvetica", size=48)
+        title_font = tkfont.Font(family="Helvetica", size=26, weight="bold")
+        label_font = tkfont.Font(family="Helvetica", size=12)
+        value_font = tkfont.Font(family="Helvetica", size=12, weight="bold")
 
-        tk.Label(root, text="VOICE ACTIVATION SYSTEM", font=title_font,
-                 bg="#1a1a2e", fg="#00d9ff").pack(pady=(20, 10))
+        # The hanging lamp is the LED: set_led() switches the bulb and the room.
+        self.room = tk.Canvas(root, width=520, height=270, bg=ROOM, highlightthickness=0)
+        self.room.pack(fill="x")
+        # keep the lamp centred when the window is resized
+        self.room.bind("<Configure>", lambda e: self.room.config(scrollregion=(260 - e.width // 2, 0, 260 + e.width // 2, 270)))
+        self.room.create_line(260, 0, 260, 62, fill=SHADE, width=3)
+        self.bulb = self.room.create_oval(236, 112, 284, 160, fill=BULB_OFF, outline="")
+        self.room.create_rectangle(248, 60, 272, 74, fill=SHADE, outline="")
+        self.room.create_arc(180, 72, 340, 200, start=0, extent=180, fill=SHADE, outline="")
+        self.led_text = self.room.create_text(260, 206, text="Say \u201chey astra\u201d", font=title_font, fill=TEXT)
+        self.heard_text = self.room.create_text(260, 242, text="", font=label_font, fill=SOFT, width=460)
 
-        self.led_label = tk.Label(root, text="\u25cf", font=led_font, bg="#1a1a2e", fg="#555555")
-        self.led_label.pack(pady=10)
-        self.led_text = tk.Label(root, text="Virtual LED: OFF", font=value_font,
-                                  bg="#1a1a2e", fg="#ffffff")
-        self.led_text.pack()
-
-        info_frame = tk.Frame(root, bg="#16213e", padx=20, pady=15)
-        info_frame.pack(pady=20, padx=20, fill="x")
+        info_frame = tk.Frame(root, bg=FLOOR, padx=28, pady=18)
+        info_frame.pack(fill="both", expand=True)
 
         self.rows = {}
         fields = [
-            ("mic", "Microphone:", "INACTIVE"),
-            ("listening", "Listening Status:", "Stopped"),
-            ("wake_word", "Wake Word:", f"'{WAKE_WORD}' / '{WAKE_PHRASE}'"),
-            ("detection_status", "Detection Status:", "WAITING"),
-            ("latency", "Latency:", "-- ms"),
-            ("confidence", "Confidence:", "--"),
-            ("count", "Detection Count:", "0"),
-            ("last", "Last Detection:", "--"),
+            ("mic", "Microphone", "Off"),
+            ("listening", "Listening", "Stopped"),
+            ("wake_word", "Wake word", f"{WAKE_WORD} or {WAKE_PHRASE}"),
+            ("detection_status", "Detection", "Waiting"),
+            ("latency", "Latency", "-- ms"),
+            ("confidence", "Confidence", "--"),
+            ("count", "Times heard", "0"),
+            ("last", "Last heard", "--"),
         ]
 
         for key, label_text, default in fields:
-            row = tk.Frame(info_frame, bg="#16213e")
-            row.pack(fill="x", pady=4)
-            tk.Label(row, text=label_text, font=label_font, bg="#16213e",
-                     fg="#aaaaaa", width=18, anchor="w").pack(side="left")
+            row = tk.Frame(info_frame, bg=FLOOR)
+            row.pack(fill="x", pady=5)
+            tk.Label(row, text=label_text, font=label_font, bg=FLOOR,
+                     fg=SOFT, anchor="w").pack(side="left")
             val_label = tk.Label(row, text=default, font=value_font,
-                                  bg="#16213e", fg="#ffffff", anchor="w")
-            val_label.pack(side="left")
+                                 bg=FLOOR, fg=TEXT, anchor="e")
+            val_label.pack(side="right")
             self.rows[key] = val_label
 
-        self.heard_label = tk.Label(root, text="Heard: --", font=("Helvetica", 11, "italic"),
-                                     bg="#1a1a2e", fg="#888888", wraplength=460)
-        self.heard_label.pack(pady=(5, 15))
+        btn_frame = tk.Frame(root, bg=FLOOR, padx=28)
+        btn_frame.pack(fill="x", ipady=20)
 
-        btn_frame = tk.Frame(root, bg="#1a1a2e")
-        btn_frame.pack(pady=10)
+        self.start_btn = tk.Button(btn_frame, text="Start listening", font=value_font,
+                                   bg=LAMP, fg=INK, activebackground="#ffd27d", activeforeground=INK,
+                                   disabledforeground="#8a6a2c", padx=20, pady=10, bd=0, highlightthickness=0,
+                                   command=self.start_listening, relief="flat", cursor="hand2")
+        self.start_btn.pack(side="left")
 
-        self.start_btn = tk.Button(btn_frame, text="START LISTENING", font=value_font,
-                                    bg="#0f9d58", fg="white", padx=20, pady=10,
-                                    command=self.start_listening, relief="flat", cursor="hand2")
-        self.start_btn.pack(side="left", padx=10)
-
-        self.stop_btn = tk.Button(btn_frame, text="STOP LISTENING", font=value_font,
-                                   bg="#d93025", fg="white", padx=20, pady=10,
-                                   command=self.stop_listening, relief="flat", state="disabled",
-                                   cursor="hand2")
-        self.stop_btn.pack(side="left", padx=10)
+        self.stop_btn = tk.Button(btn_frame, text="Stop listening", font=value_font,
+                                  bg=ROOM, fg=TEXT, activebackground="#24345a", activeforeground=TEXT,
+                                  disabledforeground="#5f7096", padx=20, pady=10, bd=0, highlightthickness=0,
+                                  command=self.stop_listening, relief="flat", state="disabled",
+                                  cursor="hand2")
+        self.stop_btn.pack(side="right")
 
         self.poll_queue()
 
     def start_listening(self):
         stop_flag.clear()
-        self.rows["detection_status"].config(text="WAITING", fg="#ffffff")
+        self.rows["detection_status"].config(text="Waiting", fg=TEXT)
         self.rows["latency"].config(text="-- ms")
         self.thread = threading.Thread(target=detection_worker, daemon=True)
         self.thread.start()
@@ -214,15 +219,13 @@ class Dashboard:
         self.start_btn.config(state="normal")
         self.stop_btn.config(state="disabled")
         self.rows["listening"].config(text="Stopped")
-        self.rows["mic"].config(text="INACTIVE", fg="#ff5555")
+        self.rows["mic"].config(text="Off", fg=TEXT)
 
     def set_led(self, on):
-        if on:
-            self.led_label.config(fg="#00ff00")
-            self.led_text.config(text="Virtual LED: ON")
-        else:
-            self.led_label.config(fg="#555555")
-            self.led_text.config(text="Virtual LED: OFF")
+        self.room.config(bg=LAMP if on else ROOM)
+        self.room.itemconfig(self.bulb, fill=BULB_ON if on else BULB_OFF)
+        self.room.itemconfig(self.led_text, text="Heard you" if on else "Say \u201chey astra\u201d", fill=INK if on else TEXT)
+        self.room.itemconfig(self.heard_text, fill=INK if on else SOFT)
 
     def poll_queue(self):
         try:
@@ -233,18 +236,18 @@ class Dashboard:
                     self.rows["listening"].config(text=payload)
                 elif kind == "mic_active":
                     if payload:
-                        self.rows["mic"].config(text="ACTIVE", fg="#00ff00")
+                        self.rows["mic"].config(text="On", fg=LAMP)
                     else:
-                        self.rows["mic"].config(text="INACTIVE", fg="#ff5555")
+                        self.rows["mic"].config(text="Off", fg=TEXT)
                 elif kind == "heard":
-                    self.heard_label.config(text=f"Heard: '{payload}'")
+                    self.room.itemconfig(self.heard_text, text=f"Last words: {payload}")
                 elif kind == "cooldown":
                     pass
                 elif kind == "error":
                     self.rows["listening"].config(text=f"ERROR: {payload}")
                     print(f"ERROR: {payload}", file=sys.stderr)
                 elif kind == "detection":
-                    self.rows["detection_status"].config(text="DETECTED \u2705", fg="#00ff00")
+                    self.rows["detection_status"].config(text="Heard", fg=LAMP)
                     self.rows["latency"].config(text=f"{payload['latency_ms']:.1f} ms")
                     self.rows["confidence"].config(text=payload["confidence"])
                     self.rows["count"].config(text=str(payload["count"]))
@@ -264,7 +267,7 @@ class Dashboard:
 
     def reset_after_detection(self):
         self.set_led(False)
-        self.rows["detection_status"].config(text="WAITING", fg="#ffffff")
+        self.rows["detection_status"].config(text="Waiting", fg=TEXT)
 
     def on_close(self):
         stop_flag.set()
