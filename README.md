@@ -17,6 +17,12 @@ It is my laptop-based validation environment for a future ESP32-S3 deployment.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="ASTRA dashboard with live waveform, log-mel and MFCC views" width="100%">
+</p>
+
+<p align="center"><sub>The dashboard, listening to a generated test signal.</sub></p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-1.svg">
     <img src=".github/readme/light/card-1.svg" alt="Restricted grammar: Vosk listens only for &quot;astra&quot; and &quot;hey astra&quot;, which made the short name reliable in testing." width="49%">
