@@ -8,81 +8,85 @@
 <style>
 @font-face { font-family: Gabarito; src: url(/static/gabarito.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 
+/* A chart recorder: sound is inked on a paper strip, and a red stamp marks the wake word. */
 :root {
-    --room: #17233f;      /* lamp off */
-    --floor: #101a31;
-    --line: #34466f;
-    --text: #eef3fb;
-    --soft: #a9badb;
-    --lamp: #ffc04a;      /* lamp on */
-    --voice: #7fb2ff;
-    --ink: #1a2140;       /* text once the room is lit */
+    --paper: #f1ecdf;
+    --sheet: #fbf8f0;
+    --grid: #c9dccb;
+    --ink: #17140f;
+    --soft: #5a5347;
+    --red: #c92a14;
+    --teal: #1f7a6b;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--floor); color: var(--text); font: 400 17px/1.5 Gabarito, system-ui, sans-serif; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.5 Gabarito, system-ui, sans-serif; }
 .wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
 
-/* The room */
-.room { position: relative; isolation: isolate; overflow: hidden; height: clamp(560px, 74vh, 700px); background: var(--room); transition: color .35s; }
-.light { position: absolute; z-index: -1; inset: 0; background: var(--lamp); clip-path: circle(0 at var(--lx) 250px); transition: clip-path .7s cubic-bezier(.3, 0, .2, 1); }
-.room.on { color: var(--ink); }
-.room.on .light { clip-path: circle(1700px at var(--lx) 250px); }
-.room { --lx: calc(50% + min(620px, 50vw - 24px) - 170px); }
+/* Front panel and paper strip */
+.room { border-bottom: 3px solid var(--ink); padding-bottom: 36px; transition: background-color .25s, color .25s; }
+.room.on { background: var(--red); color: #fff; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; border-bottom: 1px solid currentColor; }
+.bar b { font-size: 28px; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; }
+.link { font: 600 14px var(--mono); text-transform: uppercase; letter-spacing: .06em; border: 2px solid currentColor; border-radius: 99px; padding: 5px 14px; }
+.link::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: var(--teal); }
+.room.on .link::before { background: #fff; }
+.link.lost { background: var(--ink); border-color: var(--ink); color: #fff; }
+.link.lost::before { background: #ff8a73; }
 
-.bar { display: flex; align-items: baseline; gap: 18px; padding-top: 26px; }
-.bar b { font-size: 22px; font-weight: 700; }
-.link { color: var(--soft); transition: color .35s; }
-.room.on .link { color: var(--ink); }
-.link.lost { color: #ffb3a1; }
-.room.on .link.lost { color: #8c1d0c; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; min-height: 290px; padding-block: 28px; }
+h1 { font-size: clamp(48px, 9vw, 132px); line-height: .9; font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; text-wrap: balance; }
+.note { margin-top: 18px; max-width: 46ch; font-size: 20px; }
+.lamp { width: clamp(96px, 17vw, 230px); height: auto; }
+.bezel { fill: none; stroke: currentColor; stroke-width: 4; }
+.ticks { fill: none; stroke: currentColor; stroke-width: 9; stroke-dasharray: 2 13.7; }
+.bulb { fill: #ded6c3; transition: fill .15s; }
+.room.on .bulb { fill: #fff3c4; }
+.room:has(.lost) .bulb { fill: none; }
 
-h1 { margin-top: 74px; max-width: 760px; font-size: clamp(46px, 7vw, 96px); line-height: .98; font-weight: 800; letter-spacing: -.025em; text-wrap: balance; }
-.note { margin-top: 20px; max-width: 46ch; font-size: 20px; color: var(--soft); transition: color .35s; }
-.room.on .note { color: var(--ink); }
+.strip { background: var(--sheet); border: 2px solid var(--ink); color: var(--ink); padding-block: 4px; }
+.holes { height: 14px; background: radial-gradient(circle, var(--ink) 4px, transparent 4.5px) 0 0 / 28px 14px repeat-x; }
+#voice { display: block; width: 100%; height: 230px; margin-block: 4px; background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 23px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 100% 0 / 12.5% 100%; }
+.ends { display: flex; justify-content: space-between; margin-top: 6px; font: 400 13px var(--mono); color: var(--soft); }
+.room .ends { color: inherit; }
 
-.lamp { position: absolute; top: 0; left: var(--lx); width: 260px; height: 290px; transform: translateX(-50%); overflow: visible; }
-.cord, .shade { transition: fill .35s, stroke .35s; }
-.cord { stroke: #0c1428; stroke-width: 4; }
-.shade { fill: #0c1428; }
-.bulb { fill: #2c3c64; transition: fill .15s; }
-.room.on .bulb { fill: #fffbe8; }
-.room.on .shade { fill: var(--ink); }
-
-#voice { position: absolute; left: 0; bottom: 0; width: 100%; height: 250px; }
-
-/* Below the room */
-main { padding: 56px 0 72px; }
-h2 { font-size: 25px; line-height: 1.2; font-weight: 700; }
+/* Readouts */
+main { padding: 48px 0 72px; }
+section { border-top: 6px solid var(--ink); padding-top: 12px; }
+h2 { font-size: 26px; line-height: 1.15; font-weight: 800; }
 .sub { color: var(--soft); }
 .maps { display: grid; align-items: end; grid-template-columns: 2fr 1fr; gap: 40px; }
-.map { display: block; width: 100%; height: 220px; margin-top: 16px; background: var(--room); }
-.ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 15px; color: var(--soft); }
+.map { display: block; width: 100%; height: 220px; margin-top: 14px; background: var(--sheet); border: 2px solid var(--ink); }
 
-.lower { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; margin-top: 60px; }
-.budget { display: flex; height: 40px; margin: 18px 0 12px; background: var(--room); }
+.lower { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; margin-top: 56px; }
+.budget { display: flex; height: 44px; margin: 16px 0 12px; border: 2px solid var(--ink); background: var(--sheet) linear-gradient(90deg, var(--ink) 1px, transparent 1px) 0 0 / 10% 100%; }
 .budget i { flex: none; width: 0; transition: width .3s; }
-#dspBar { background: var(--voice); }
-#recBar { background: var(--lamp); }
+#dspBar { background: var(--teal); }
+#recBar { background: var(--red); }
 .key { display: flex; flex-wrap: wrap; gap: 4px 28px; }
-.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 9px; background: var(--c); }
-#heard { list-style: none; padding: 0; margin-top: 14px; }
-#heard li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 19px; }
-#heard .sub { font-size: 17px; }
+.key b { font-family: var(--mono); }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 9px; background: var(--c); border: 1px solid var(--ink); }
+#count { color: var(--red); font-family: var(--mono); }
+#heard { list-style: none; padding: 0; margin-top: 10px; }
+#heard li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--ink); font: 600 17px var(--mono); }
+#heard li.sub, #heard .sub { font: 400 17px Gabarito, system-ui, sans-serif; }
 
-.setup { margin-top: 60px; padding-top: 26px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 18px 24px; }
-.setup dt { color: var(--soft); font-size: 15px; }
-.setup dd { font-size: 19px; font-weight: 600; }
+.setup { margin-top: 56px; display: grid; grid-template-columns: repeat(6, auto); border: 2px solid var(--ink); background: var(--sheet); }
+.setup div { padding: 14px 18px; border-left: 1px solid var(--ink); }
+.setup div:first-child { border-left: 0; }
+.setup dt { font: 400 12px var(--mono); text-transform: uppercase; color: var(--soft); }
+.setup dd { font-size: 19px; font-weight: 800; }
 
 @media (max-width: 860px) {
-    .wrap { width: calc(100% - 36px); }
+    .wrap { width: calc(100% - 32px); }
     .maps, .lower { grid-template-columns: minmax(0, 1fr); }
-    .setup { grid-template-columns: 1fr 1fr; justify-content: stretch; }
-    .room { --lx: calc(100% - 82px); height: 640px; }
-    .lamp { width: 140px; height: 156px; }
-    .light { clip-path: circle(0 at var(--lx) 134px); }
-    .room.on .light { clip-path: circle(1200px at var(--lx) 134px); }
-    h1 { margin-top: 128px; }
-    #voice { height: 220px; }
+    .setup { grid-template-columns: 1fr 1fr; }
+    .setup div { border-left: 0; border-top: 1px solid var(--ink); }
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 390px; align-content: center; gap: 20px; }
+    .lamp { grid-row: 1; }
+    #voice { height: 180px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -90,18 +94,26 @@ h2 { font-size: 25px; line-height: 1.2; font-weight: 700; }
 <body>
 
 <header class="room" id="room">
-    <div class="light"></div>
-    <svg class="lamp" viewBox="0 0 260 290" aria-hidden="true">
-        <path class="cord" d="M130 0V120"/>
-        <circle class="bulb" cx="130" cy="236" r="34"/>
-        <path class="shade" d="M112 118h36v20c56 8 96 46 102 98H10c6-52 46-90 102-98z"/>
-    </svg>
     <div class="wrap">
         <div class="bar"><b>Astra</b><span class="link" id="link">Connecting</span></div>
-        <h1 id="state" aria-live="polite">Say “hey astra”</h1>
-        <p class="note" id="note">Speech is recognised on this laptop, with no internet connection.</p>
+        <div class="hero">
+            <div>
+                <h1 id="state" aria-live="polite">Say “hey astra”</h1>
+                <p class="note" id="note">Speech is recognised on this laptop, with no internet connection.</p>
+            </div>
+            <svg class="lamp" viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ticks" cx="100" cy="100" r="90"/>
+                <circle class="bezel" cx="100" cy="100" r="74"/>
+                <circle class="bulb" cx="100" cy="100" r="62"/>
+            </svg>
+        </div>
+        <div class="strip">
+            <div class="holes"></div>
+            <canvas id="voice" role="img" aria-label="Loudness of the last eight seconds of sound"></canvas>
+            <div class="holes"></div>
+        </div>
+        <div class="ends"><span>8 s ago</span><span>now</span></div>
     </div>
-    <canvas id="voice" role="img" aria-label="Loudness of the last eight seconds of sound"></canvas>
 </header>
 
 <main class="wrap">
@@ -125,7 +137,7 @@ h2 { font-size: 25px; line-height: 1.2; font-weight: 700; }
             <h2>Time to process 100 ms of sound</h2>
             <p class="sub">The full bar is 100 ms. Staying inside it means Astra keeps up with live speech.</p>
             <div class="budget"><i id="dspBar"></i><i id="recBar"></i></div>
-            <p class="key"><span style="--c:var(--voice)">Signal processing <b id="dsp">0.0 ms</b></span><span style="--c:var(--lamp)">Recognition <b id="rec">0.0 ms</b></span><span style="--c:var(--room)">Total <b id="total">0.0 ms</b></span></p>
+            <p class="key"><span style="--c:var(--teal)">Signal processing <b id="dsp">0.0 ms</b></span><span style="--c:var(--red)">Recognition <b id="rec">0.0 ms</b></span><span style="--c:var(--sheet)">Total <b id="total">0.0 ms</b></span></p>
         </section>
         <section>
             <h2>Times heard: <span id="count">0</span></h2>
@@ -162,8 +174,8 @@ function fit(canvas) {
     return [canvas.getContext("2d"), w, h, d];
 }
 
-/* Heatmap colours run from the dark room, through voice blue, to lamplight. */
-const STOPS = [[23, 35, 63], [52, 88, 158], [127, 178, 255], [255, 192, 74], [255, 246, 214]];
+/* Heatmap colours run from blank paper, through teal and red, to full ink. */
+const STOPS = [[251, 248, 240], [154, 196, 176], [31, 122, 107], [201, 42, 20], [23, 20, 15]];
 const PALETTE = Array.from({ length: 256 }, (_, i) => {
     const x = i / 255 * 4, k = Math.min(3, Math.floor(x)), f = x - k;
     return `rgb(${STOPS[k].map((a, j) => Math.round(a + (STOPS[k + 1][j] - a) * f))})`;
@@ -188,17 +200,17 @@ function heatmap(id, rows, perRow) {
 
 function drawVoice() {
     const [c, w, h, d] = fit($("voice")), now = performance.now() - CHUNK_MS;
-    const lit = $("room").classList.contains("on"), px = w / (SECONDS * 1000), mid = h * .54;
+    const px = w / (SECONDS * 1000), mid = h * .54;
     const x = t => w - (now - t) * px, bw = Math.max(2 * d, px * CHUNK_MS / BARS_PER_CHUNK * .62);
     c.clearRect(0, 0, w, h);
-    c.fillStyle = lit ? "#1a2140" : "#7fb2ff";
+    c.fillStyle = "#17140f";
     for (const b of bars) {
         const tall = Math.max(3 * d, Math.min(1, b.v * 1.5) * h * .84);
         c.beginPath(); c.roundRect(x(b.t), mid - tall / 2, bw, tall, bw / 2); c.fill();
     }
     c.font = `600 ${16 * d}px Gabarito, sans-serif`; c.textAlign = "right";
     for (const t of marks) {
-        c.fillStyle = lit ? "#1a2140" : "#ffc04a";
+        c.fillStyle = "#c92a14";
         c.fillRect(x(t), h * .06, 2 * d, h * .94);
         c.fillText("heard", x(t) - 8 * d, h * .06 + 13 * d);
     }

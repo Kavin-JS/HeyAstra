@@ -17,17 +17,17 @@ It is my laptop-based validation environment for a future ESP32-S3 deployment.
 </p>
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="The dashboard ignores other speech, then its lamp lights the room when it hears hey astra" width="100%"></a>
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="The dashboard ignores other speech, then its lamp comes on when it hears hey astra" width="100%"></a>
 </p>
 
-<p align="center"><sub><a href="docs/demo.mp4">Watch the full demo with sound</a> (36 seconds). The voice is synthesized; the detections are a real recorded run.</sub></p>
+<p align="center"><sub><a href="docs/demo.mp4">Watch the full demo with sound</a> (36 seconds). The voice is synthesized; the detections are a real recorded run. It shows the earlier web design.</sub></p>
 
 <p align="center">
   <img src="docs/screenshots/dashboard.png" alt="Web dashboard: hanging lamp, voice history, log-mel spectrogram and MFCC" width="68%">
   <img src="docs/screenshots/desktop.png" alt="Desktop window with the lamp lit" width="29%">
 </p>
 
-<p align="center"><sub>The web dashboard and the desktop window.</sub></p>
+<p align="center"><sub>The web dashboard (replaying the demo audio) and the desktop window.</sub></p>
 
 <p align="center">
   <picture>
