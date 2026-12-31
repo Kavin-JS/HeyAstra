@@ -41,7 +41,6 @@ def detection_worker():
     except Exception as e:
         event_queue.put(("error", f"Model load failed: {e}"))
         event_queue.put(("mic_active", False))
-        event_queue.put(("status", "Stopped"))
         return
 
     grammar = '["astra", "hey astra", "[unk]"]'
@@ -108,9 +107,10 @@ def detection_worker():
                             event_queue.put(("cooldown", True))
     except Exception as e:
         event_queue.put(("error", str(e)))
+    else:
+        event_queue.put(("status", "Stopped"))
     finally:
         event_queue.put(("mic_active", False))
-        event_queue.put(("status", "Stopped"))
 
 
 # ==============================
@@ -246,6 +246,8 @@ class Dashboard:
                 elif kind == "error":
                     self.rows["listening"].config(text=f"ERROR: {payload}")
                     print(f"ERROR: {payload}", file=sys.stderr)
+                    self.start_btn.config(state="normal")
+                    self.stop_btn.config(state="disabled")
                 elif kind == "detection":
                     self.rows["detection_status"].config(text="Heard", fg=LAMP)
                     self.rows["latency"].config(text=f"{payload['latency_ms']:.1f} ms")
