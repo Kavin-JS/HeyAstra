@@ -32,7 +32,7 @@ stop_flag = threading.Event()
 # DETECTION THREAD
 # ==============================
 
-def detection_worker():
+def detection_worker(stop_flag):
     vosk.SetLogLevel(-1)
     event_queue.put(("status", "Loading model..."))
 
@@ -46,6 +46,9 @@ def detection_worker():
     grammar = '["astra", "hey astra", "[unk]"]'
     rec = vosk.KaldiRecognizer(model, SAMPLE_RATE, grammar)
     rec.SetWords(True)
+
+    if stop_flag.is_set():  # stopped while the model was loading
+        return
 
     audio_queue = queue.Queue()
 
@@ -206,10 +209,11 @@ class Dashboard:
         self.poll_queue()
 
     def start_listening(self):
-        stop_flag.clear()
+        global stop_flag  # a fresh flag, so an earlier worker stays stopped
+        stop_flag = threading.Event()
         self.rows["detection_status"].config(text="Waiting", fg=TEXT)
         self.rows["latency"].config(text="-- ms")
-        self.thread = threading.Thread(target=detection_worker, daemon=True)
+        self.thread = threading.Thread(target=detection_worker, args=(stop_flag,), daemon=True)
         self.thread.start()
         self.start_btn.config(state="disabled")
         self.stop_btn.config(state="normal")
