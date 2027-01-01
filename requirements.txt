@@ -1,3 +1,5 @@
 sounddevice
 numpy
 vosk
+requests
+scipy

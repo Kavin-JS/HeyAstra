@@ -183,11 +183,9 @@ python main.py
 5. The lamp goes off again after ~2 seconds; the system keeps listening
 6. Click **Stop listening** to end the session cleanly
 
-For the web dashboard, install three more packages and run the server and the
-detector in two terminals:
+For the web dashboard, run the server and the detector in two terminals:
 
 ```bash
-pip install flask requests scipy
 python server.py             # then open http://127.0.0.1:5000
 python astra_detector.py     # second terminal, uses the microphone
 ```
