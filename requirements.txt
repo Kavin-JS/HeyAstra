@@ -3,3 +3,4 @@ numpy
 vosk
 requests
 scipy
+flask
